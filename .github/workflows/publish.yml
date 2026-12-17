@@ -1,0 +1,28 @@
+name: Publish release
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "version.txt" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: |
+          echo "code=$(sed -n 1p version.txt | tr -d '\r ')" >> "$GITHUB_OUTPUT"
+          echo "name=$(sed -n 2p version.txt | tr -d '\r ')" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.code }}
+          name: Cosmo TV ${{ steps.v.outputs.name }}
+          body_path: notes.md
+          files: CosmoTV.apk
+          make_latest: true
